@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zalinius: 3D studio and game maker for phone and PC</title>
+<meta name="description" content="Zalinius is a free Blender-style 3D studio and game maker for Android, iPhone, iPad and Windows. Model, sculpt, paint, rig, animate and render, then press Play and build multiplayer games with friends.">
+<meta property="og:title" content="Zalinius">
+<meta property="og:description" content="A Blender-style 3D studio and game maker in your pocket. Free for Android, iPhone, iPad and Windows.">
+<meta property="og:image" content="img/hero.jpg">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/logo.png">
+<style>
+:root {
+  --bg: #0a0b0d; --bg2: #0f1114; --card: #15171b; --card2: #1b1e23; --line: #25282e; --line2: #32363d;
+  --text: #f1f2f4; --dim: #9ba1ab; --dim2: #6b717b;
+  --blue: #4f8cff; --blue2: #7aa8ff; --orange: #ff8a3d; --green: #2fbf6a; --green2: #3fd27c;
+  --discord: #5865f2; --pink: #ff5fa2; --violet: #9b7bff;
+  --r: 18px; --rs: 12px;
+  --max: 1180px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: var(--blue2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { max-width: var(--max); margin: 0 auto; padding-left: max(22px, env(safe-area-inset-left)); padding-right: max(22px, env(safe-area-inset-right)); }
+section { padding: 110px 0; position: relative; }
+@media (max-width: 700px) { section { padding: 72px 0; } }
+.kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue2); margin-bottom: 14px; }
+.kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+h1, h2, h3 { letter-spacing: -.02em; }
+h2 { font-size: clamp(30px, 4.4vw, 50px); line-height: 1.08; margin: 0 0 16px; }
+h2 .muted { color: var(--dim2); }
+.lead { color: var(--dim); font-size: clamp(16.5px, 1.6vw, 19px); max-width: 40em; margin: 0; }
+.center { text-align: center; }
+.center .lead { margin: 0 auto; }
+.grad { background: linear-gradient(100deg, #8fb6ff 0%, #c7a6ff 45%, #ffb37d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- nav ---------- */
+nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .25s, border-color .25s; border-bottom: 1px solid transparent; padding-top: env(safe-area-inset-top); }
+nav.solid { background: rgba(10,11,13,.82); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-color: var(--line); }
+nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 750; font-size: 18px; }
+.brand:hover { text-decoration: none; }
+.brand img { width: 34px; height: 34px; }
+nav .links { display: flex; gap: 26px; font-size: 15px; margin-left: 12px; }
+nav .links a { color: var(--dim); }
+nav .links a:hover { color: var(--text); text-decoration: none; }
+nav .cta { margin-left: auto; }
+@media (max-width: 860px) { nav .links { display: none; } }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 22px; border-radius: 14px; font-weight: 650; font-size: 16px; color: #fff; background: var(--card2); border: 1px solid var(--line2); transition: transform .1s, background .2s, box-shadow .2s; cursor: pointer; white-space: nowrap; }
+.btn:hover { text-decoration: none; background: #23262c; }
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.go { background: linear-gradient(180deg, #37c873, #25a85a); border-color: #2fbf6a; box-shadow: 0 10px 30px -10px rgba(47,191,106,.65), inset 0 1px 0 rgba(255,255,255,.2); }
+.btn.go:hover { background: linear-gradient(180deg, #43d680, #2bb463); }
+.btn.small { padding: 9px 16px; font-size: 14.5px; border-radius: 11px; }
+.btn .t { line-height: 1.15; text-align: left; }
+.btn .t small { display: block; font-weight: 450; font-size: 12.5px; opacity: .85; }
+.btn.off { opacity: .4; pointer-events: none; }
+
+/* ---------- hero ---------- */
+.hero { padding: 150px 0 40px; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 900px; z-index: -1;
+  background:
+    radial-gradient(40% 40% at 30% 30%, rgba(79,140,255,.28), transparent 70%),
+    radial-gradient(35% 35% at 72% 28%, rgba(155,123,255,.22), transparent 70%),
+    radial-gradient(30% 30% at 55% 60%, rgba(255,138,61,.14), transparent 70%);
+  filter: blur(10px); animation: drift 18s ease-in-out infinite alternate; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 56px 56px; mask-image: radial-gradient(60% 55% at 50% 30%, #000, transparent 80%); -webkit-mask-image: radial-gradient(60% 55% at 50% 30%, #000, transparent 80%); }
+@keyframes drift { to { transform: translate3d(3%, 4%, 0) scale(1.06); } }
+.hero .logo { width: 104px; height: 104px; margin: 0 auto 26px; filter: drop-shadow(0 14px 34px rgba(30,160,255,.55)); }
+.pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--dim); background: rgba(255,255,255,.04); border: 1px solid var(--line2); border-radius: 99px; padding: 6px 14px 6px 8px; margin-bottom: 26px; }
+.pill b { color: #fff; background: var(--blue); border-radius: 99px; padding: 2px 9px; font-size: 12px; font-weight: 650; }
+.hero h1 { font-size: clamp(40px, 7.4vw, 86px); line-height: 1.02; margin: 0 auto 22px; max-width: 13ch; letter-spacing: -.035em; font-weight: 800; }
+.hero .lead { margin: 0 auto 34px; font-size: clamp(17px, 2vw, 21px); max-width: 36em; }
+.hero .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.platforms { display: flex; gap: 22px; justify-content: center; align-items: center; margin-top: 22px; color: var(--dim2); font-size: 14px; flex-wrap: wrap; }
+.platforms span { display: inline-flex; align-items: center; gap: 7px; }
+.platforms svg { width: 17px; height: 17px; }
+
+/* device stage */
+.stage { position: relative; max-width: 1060px; margin: 70px auto 0; padding-bottom: 40px; }
+.window { border-radius: 16px; overflow: hidden; background: #000; border: 1px solid var(--line2); box-shadow: 0 50px 120px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.03); transform: perspective(1800px) rotateX(6deg); transform-origin: 50% 100%; }
+.window .bar { height: 34px; background: #1b1d21; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid #000; }
+.window .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3d43; display: block; }
+.window .bar i:nth-child(1) { background: #ff5f57; } .window .bar i:nth-child(2) { background: #febc2e; } .window .bar i:nth-child(3) { background: #28c840; }
+.window .bar span { margin-left: 10px; font-size: 12.5px; color: var(--dim2); }
+.phone { position: absolute; right: -2%; bottom: 0; width: 23%; min-width: 150px; border-radius: 34px; padding: 7px; background: #1c1d21; box-shadow: 0 40px 90px -20px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.08); }
+.phone img { border-radius: 28px; }
+.phone.land { position: absolute; left: -3%; right: auto; bottom: -6px; width: 40%; border-radius: 26px; }
+.phone.land img { border-radius: 20px; }
+@media (max-width: 700px) { .phone { width: 30%; min-width: 0; border-radius: 20px; padding: 4px; right: -1%; } .phone img { border-radius: 16px; } .phone.land { width: 52%; border-radius: 16px; } .phone.land img { border-radius: 12px; } .window .bar { height: 22px; } .window .bar span { display: none; } .window .bar i { width: 7px; height: 7px; } }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin-top: 30px; }
+.stats div { background: var(--bg2); padding: 26px 22px; text-align: center; }
+.stats b { display: block; font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.02em; }
+.stats span { color: var(--dim); font-size: 14px; }
+@media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- showcase tabs ---------- */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 40px 0 30px; }
+.tab { font: inherit; font-size: 15px; font-weight: 600; color: var(--dim); background: transparent; border: 1px solid var(--line2); border-radius: 99px; padding: 9px 18px; cursor: pointer; transition: all .2s; display: inline-flex; gap: 8px; align-items: center; }
+.tab:hover { color: var(--text); border-color: #4a4f58; }
+.tab.on { color: #0a0b0d; background: #fff; border-color: #fff; }
+.tab svg { width: 16px; height: 16px; }
+@media (max-width: 700px) { .tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin: 30px -22px 24px; padding: 0 22px 6px; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; } .tab { flex: none; } }
+.panel { display: none; grid-template-columns: 1.55fr 1fr; gap: 40px; align-items: center; background: linear-gradient(180deg, var(--card), var(--bg2)); border: 1px solid var(--line); border-radius: 24px; padding: 18px; }
+.panel.on { display: grid; animation: fade .45s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.panel .img { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.panel .img img { width: 100%; aspect-ratio: 16/9.6; object-fit: cover; }
+.panel .txt { padding: 10px 16px 10px 0; }
+.panel h3 { font-size: 28px; margin: 0 0 10px; }
+.panel p { color: var(--dim); margin: 0 0 18px; }
+@media (max-width: 900px) { .panel { grid-template-columns: 1fr; gap: 10px; } .panel .txt { padding: 8px 8px 12px; } }
+.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ticks li { position: relative; padding-left: 28px; color: #d5d8dd; font-size: 15px; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: rgba(79,140,255,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237aa8ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; }
+
+/* ---------- feature grid ---------- */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 50px; }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+.fc { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; transition: border-color .2s, transform .2s, background .2s; }
+.fc:hover { border-color: var(--line2); background: var(--card2); transform: translateY(-2px); }
+.ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; }
+.ic svg { width: 22px; height: 22px; }
+.fc h3 { font-size: 17px; margin: 0 0 6px; }
+.fc p { color: var(--dim); font-size: 14.5px; margin: 0; line-height: 1.55; }
+.c-blue { background: rgba(79,140,255,.14); color: #7aa8ff; }
+.c-orange { background: rgba(255,138,61,.14); color: #ffa468; }
+.c-green { background: rgba(47,191,106,.14); color: #4fd788; }
+.c-violet { background: rgba(155,123,255,.15); color: #b39dff; }
+.c-pink { background: rgba(255,95,162,.14); color: #ff7db5; }
+.c-cyan { background: rgba(56,200,230,.14); color: #5ad3ee; }
+.c-yellow { background: rgba(250,200,60,.14); color: #f8cd55; }
+.c-discord { background: rgba(88,101,242,.18); color: #8c96ff; }
+
+/* ---------- split ---------- */
+.split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+.split.rev { grid-template-columns: 1.1fr 1fr; }
+.split.rev > :first-child { order: 2; }
+@media (max-width: 960px) { .split, .split.rev { grid-template-columns: 1fr; gap: 36px; } .split.rev > :first-child { order: 0; } }
+.frame { border-radius: 16px; overflow: hidden; border: 1px solid var(--line2); box-shadow: 0 40px 100px -40px rgba(0,0,0,.9); background: #000; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+.chip { font-size: 13.5px; color: #d5d8dd; background: var(--card); border: 1px solid var(--line2); border-radius: 99px; padding: 5px 12px; }
+
+/* code */
+.code { background: #0d0f12; border: 1px solid var(--line2); border-radius: 14px; overflow: hidden; margin-top: 26px; font: 13.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.code .top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--dim2); font: 12.5px/1 ui-sans-serif, system-ui, sans-serif; }
+.code .top .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; color: #d9dce1; }
+.k { color: #c792ea; } .f { color: #82aaff; } .s { color: #c3e88d; } .n { color: #f78c6c; } .c { color: #5f6773; font-style: italic; } .p { color: #ffcb6b; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 50px; counter-reset: step; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; position: relative; overflow: hidden; }
+.step::before { counter-increment: step; content: counter(step); position: absolute; right: 18px; top: 6px; font-size: 80px; font-weight: 800; color: rgba(255,255,255,.04); line-height: 1; }
+.step h3 { margin: 0 0 8px; font-size: 18px; }
+.step p { margin: 0; color: var(--dim); font-size: 14.5px; }
+
+/* terminal */
+.term { background: #0b0c0e; border: 1px solid var(--line2); border-radius: 16px; overflow: hidden; box-shadow: 0 40px 100px -40px rgba(79,140,255,.35); }
+.term .top { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); align-items: center; }
+.term .top i { width: 11px; height: 11px; border-radius: 50%; background: #3a3d43; }
+.term .top span { margin-left: auto; font-size: 12px; color: var(--dim2); }
+.term pre { margin: 0; padding: 18px; font: 13.5px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #cfd3d9; white-space: pre-wrap; word-break: break-word; }
+.term .u { color: #7aa8ff; } .term .ok { color: #4fd788; } .term .d { color: #6b717b; }
+.copy { font: 600 12.5px/1 ui-sans-serif, system-ui, sans-serif; color: var(--text); background: var(--card2); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.copy:hover { background: #262a30; }
+
+/* ---------- downloads ---------- */
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 50px; }
+@media (max-width: 960px) { .dl { grid-template-columns: 1fr; } }
+.card { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; position: relative; }
+.card.me { border-color: rgba(47,191,106,.7); box-shadow: 0 0 0 1px rgba(47,191,106,.5) inset, 0 30px 80px -40px rgba(47,191,106,.6); }
+.card .you { position: absolute; top: 18px; right: 18px; font-size: 12px; font-weight: 650; color: #4fd788; background: rgba(47,191,106,.12); border: 1px solid rgba(47,191,106,.45); border-radius: 99px; padding: 3px 10px; display: none; }
+.card.me .you { display: inline-block; }
+.card .os { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: rgba(255,255,255,.05); border: 1px solid var(--line2); margin-bottom: 18px; }
+.card .os svg { width: 28px; height: 28px; }
+.card h3 { margin: 0 0 4px; font-size: 23px; }
+.card .req { color: var(--dim); font-size: 14.5px; margin: 0 0 20px; }
+.card .btn { width: 100%; }
+.dl:has(.me) .card:not(.me) .btn.go { background: var(--card2); border-color: var(--line2); box-shadow: none; }
+.card .meta { display: flex; justify-content: center; gap: 10px; color: var(--dim2); font-size: 12.5px; margin-top: 10px; min-height: 1.2em; }
+.card ol { margin: 20px 0 0; padding: 18px 0 0 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; display: grid; gap: 7px; }
+.card ol b { color: var(--text); font-weight: 600; }
+.note { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 16px 18px; border-radius: 14px; background: rgba(79,140,255,.07); border: 1px solid rgba(79,140,255,.25); color: #c9d6ee; font-size: 14.5px; }
+.note svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--blue2); }
+
+/* FAQ */
+.faq { max-width: 820px; margin: 50px auto 0; display: grid; gap: 10px; }
+.faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 20px; }
+.faq details[open] { background: var(--card2); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 620; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--dim); font-size: 22px; line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; color: var(--dim); }
+
+/* timeline */
+.tl { max-width: 820px; margin: 50px auto 0; position: relative; }
+.tl::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--blue), var(--violet), transparent); }
+.tl .v { position: relative; padding: 0 0 28px 44px; }
+.tl .v::before { content: ""; position: absolute; left: 4px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--blue); }
+.tl .v:first-child::before { background: var(--blue); box-shadow: 0 0 0 6px rgba(79,140,255,.18); }
+.tl h3 { margin: 0 0 4px; font-size: 17px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.tl h3 small { font-weight: 600; color: var(--dim2); font-size: 13px; }
+.tl p { margin: 0; color: var(--dim); font-size: 15px; }
+
+/* final CTA */
+.final { text-align: center; border-radius: 30px; padding: 80px 24px; background:
+  radial-gradient(60% 90% at 50% 0%, rgba(79,140,255,.25), transparent 70%), linear-gradient(180deg, var(--card), var(--bg2)); border: 1px solid var(--line); }
+.final img { width: 76px; height: 76px; border-radius: 20px; margin: 0 auto 24px; }
+
+footer { border-top: 1px solid var(--line); padding: 36px 0 calc(40px + env(safe-area-inset-bottom)); color: var(--dim2); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+footer a { color: var(--dim); }
+footer .sp { margin-left: auto; }
+@media (max-width: 640px) { footer .sp { margin-left: 0; width: 100%; } }
+
+.split > *, .panel > *, .grid > *, .dl > *, .steps > * { min-width: 0; }
+html { overflow-x: hidden; }
+@media (max-width: 700px) { .hero { padding-top: 110px; } .hero .logo { width: 84px; height: 84px; } h2 { font-size: 32px; } }
+
+/* ---------- update banner ---------- */
+.upd { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; border: 1px solid rgba(79,140,255,.35); border-radius: 26px; overflow: hidden;
+  background: radial-gradient(70% 120% at 0% 0%, rgba(79,140,255,.18), transparent 60%), linear-gradient(180deg, var(--card2), var(--card)); }
+@media (max-width: 900px) { .upd { grid-template-columns: 1fr; } }
+.upd .l { padding: 34px; }
+.upd .r { background: #000; min-height: 260px; }
+.upd .r img { width: 100%; height: 100%; object-fit: cover; }
+.vbadge { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.vbadge b { font-size: 13px; font-weight: 700; color: #fff; background: var(--blue); border-radius: 99px; padding: 4px 12px; }
+.vbadge span { font-size: 13.5px; color: var(--dim); }
+.upd h2 { font-size: clamp(26px, 3.2vw, 38px); margin-bottom: 12px; }
+.upd ul { margin: 18px 0 24px; }
+.upd .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.howup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+@media (max-width: 860px) { .howup { grid-template-columns: 1fr; } }
+.howup div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 14px; color: var(--dim); }
+.howup b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+/* ---------- builds gallery ---------- */
+.gal { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: auto auto; gap: 14px; margin-top: 46px; }
+.gal figure { margin: 0; position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line2); background: #000; }
+.gal figure:first-child { grid-row: span 2; }
+.gal img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16/9; }
+.gal figcaption { position: absolute; left: 12px; bottom: 12px; right: 12px; font-size: 13.5px; color: #fff; background: rgba(10,11,13,.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 8px 12px; }
+@media (max-width: 860px) { .gal { grid-template-columns: 1fr; } .gal figure:first-child { grid-row: auto; } }
+.bgroups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+@media (max-width: 1000px) { .bgroups { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .bgroups { grid-template-columns: 1fr; } }
+.bgroups .fc .chips { margin-top: 12px; gap: 6px; }
+.bgroups .chip { font-size: 12.5px; padding: 3px 10px; }
+.prompts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px; }
+@media (max-width: 700px) { .prompts { grid-template-columns: 1fr; } }
+.prompts div { background: #0d0f12; border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; color: #cfd3d9; }
+.prompts div::before { content: "“"; color: var(--blue2); font-weight: 800; margin-right: 4px; }
+.prompts div::after { content: "”"; color: var(--blue2); font-weight: 800; margin-left: 2px; }
+.tl h3 time { font-weight: 500; color: var(--dim2); font-size: 13px; margin-left: auto; }
+/* ---------- UI polish ---------- */
+section, header { scroll-margin-top: 70px; }
+:focus-visible { outline: 2px solid var(--blue2); outline-offset: 3px; border-radius: 8px; }
+nav .links a.on { color: var(--text); }
+nav .links a { position: relative; }
+@media (max-width: 1240px) { nav .links { gap: 20px; } nav .links a[href="#features"], nav .links a[href="#tour"] { display: none; } }
+@media (max-width: 1020px) { nav .links a[href="#games"], nav .links a[href="#changes"] { display: none; } }
+@media (max-width: 420px) { .brand span.bt { display: none; } }
+nav .links a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; border-radius: 2px; background: var(--blue2); }
+.menu-btn { display: none; margin-left: 8px; width: 42px; height: 42px; border-radius: 11px; border: 1px solid var(--line2); background: var(--card2); color: var(--text); cursor: pointer; place-items: center; }
+.menu-btn svg { width: 20px; height: 20px; }
+@media (max-width: 860px) { .menu-btn { display: grid; } nav .cta { margin-left: auto; } }
+.mnav { display: none; position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 49; background: rgba(10,11,13,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); padding: 8px 22px 18px; }
+.mnav.open { display: grid; animation: fade .2s ease; }
+.mnav a { color: var(--text); font-size: 17px; font-weight: 600; padding: 13px 4px; border-bottom: 1px solid var(--line); }
+.mnav a:last-child { border-bottom: 0; }
+.mnav a:hover { text-decoration: none; color: var(--blue2); }
+.mbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 48; display: none; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 18px; background: rgba(21,23,27,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line2); box-shadow: 0 20px 50px -10px rgba(0,0,0,.8); transform: translateY(140%); transition: transform .3s ease; }
+.mbar.show { transform: none; }
+.mbar img { width: 36px; height: 36px; }
+.mbar .t { flex: 1; line-height: 1.2; font-weight: 650; font-size: 15px; min-width: 0; }
+.mbar .t small { display: block; color: var(--dim); font-weight: 450; font-size: 12.5px; }
+@media (max-width: 860px) { .mbar { display: flex; } }
+.totop { position: fixed; right: 22px; bottom: 22px; z-index: 47; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line2); background: rgba(27,30,35,.92); color: var(--text); display: grid; place-items: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; transform: translateY(10px); }
+.totop.show { opacity: 1; pointer-events: auto; transform: none; }
+.totop svg { width: 20px; height: 20px; }
+@media (max-width: 860px) { .totop { display: none; } }
+.gal figure { cursor: zoom-in; }
+.gal figure img { transition: transform .5s ease; }
+.gal figure:hover img { transform: scale(1.03); }
+.lb { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+.lb.open { display: flex; animation: fade .2s ease; }
+.lb img { max-width: min(1400px, 100%); max-height: 88vh; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.8); }
+.lb p { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: #ddd; font-size: 14.5px; margin: 0; padding: 0 20px; }
+.tl .old { display: none; }
+.tl.all .old { display: block; }
+.more { display: flex; justify-content: center; margin-top: 6px; }
+/* reveal */
+.rv { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .hero::before { animation: none; } .panel.on { animation: none; } }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="">Zalinius</a>
+    <div class="links">
+      <a href="#new">What's new</a>
+      <a href="#builds">Builds</a>
+      <a href="#tour">Tour</a>
+      <a href="#features">Features</a>
+      <a href="#games">Game maker</a>
+      <a href="#multiplayer">Multiplayer</a>
+      <a href="#ai">AI</a>
+      <a href="#changes">Updates</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn go small cta" href="#download">Download</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</nav>
+<div class="mnav" id="mnav">
+  <a href="#new">What's new</a>
+  <a href="#builds">Builds</a>
+  <a href="#tour">Tour</a>
+  <a href="#games">Game maker</a>
+  <a href="#multiplayer">Multiplayer</a>
+  <a href="#ai">AI</a>
+  <a href="#download">Download</a>
+  <a href="#changes">Updates</a>
+  <a href="#faq">FAQ</a>
+</div>
+<div class="mbar" id="mbar">
+  <img src="img/logo.png" alt="">
+  <span class="t">Zalinius <span id="mbar-ver">0.17.0</span><small id="mbar-os">Free download</small></span>
+  <a class="btn go small" id="mbar-dl" href="#download">Download</a>
+</div>
+<button class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
+<div class="lb" id="lb"><img alt=""><p></p></div>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <img class="logo" src="img/logo.png" alt="Zalinius logo" width="104" height="104">
+    <a class="pill" href="#new" style="text-decoration:none"><b id="ver">v0.17.0</b> <span id="pill-t">New: NexusWorks is now Zalinius, with a Studio-style editor, baseplate, AI Output and joystick</span> →</a>
+    <h1>Make 3D. <span class="grad">Make games.</span> Anywhere.</h1>
+    <p class="lead">Zalinius is a free, Blender-style 3D studio with a built-in game maker. Model, sculpt, paint, rig and animate on your phone or PC, then press Play and build multiplayer games together with friends.</p>
+    <div class="btns">
+      <a class="btn go" id="hero-dl" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+        <span class="t" id="hero-dl-t">Download free<small>Android · iPhone · Windows</small></span>
+      </a>
+      <a class="btn" href="#tour">Take the tour</a>
+    </div>
+    <div class="platforms">
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.6 11.6 0 0 0-9.82 0L5.22 5.92a.38.38 0 1 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg>Android</span>
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.36 1.93-3.5 2.02-3.55a4.35 4.35 0 0 0-3.42-1.85c-1.45-.15-2.84.86-3.58.86-.74 0-1.88-.84-3.09-.82A4.58 4.58 0 0 0 4.43 9.6c-1.65 2.86-.42 7.08 1.18 9.4.79 1.13 1.72 2.4 2.94 2.36 1.18-.05 1.63-.76 3.06-.76 1.42 0 1.83.76 3.08.74 1.27-.02 2.07-1.15 2.84-2.29a10.1 10.1 0 0 0 1.29-2.65 4.1 4.1 0 0 1-2.45-3.8ZM14.03 5.68A4.17 4.17 0 0 0 15 2.7a4.25 4.25 0 0 0-2.75 1.42 3.97 3.97 0 0 0-1 2.89 3.5 3.5 0 0 0 2.78-1.33Z"/></svg>iPhone &amp; iPad</span>
+      <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.4 4.5v7H3v-6Zm0 13 7.4 1v-7H3v6Zm8.3 1.1L21 21v-8.5h-9.7v7.1Zm0-15.2v7.1H21V3l-9.7 1.4Z"/></svg>Windows</span>
+    </div>
+
+    <div class="stage rv">
+      <div class="window">
+        <div class="bar"><i></i><i></i><i></i><span>Zalinius: Lava Obby (2 players)</span></div>
+        <img src="img/hero.jpg" alt="Two players in a Zalinius multiplayer game with fire and smoke effects" width="1400" height="860">
+      </div>
+      <div class="phone"><img src="img/phone.jpg" alt="Zalinius editor on an iPhone" width="507" height="1100"></div>
+    </div>
+
+    <div class="stats rv">
+      <div><b>3</b><span>platforms, one app</span></div>
+      <div><b>15</b><span>ready-made game parts</span></div>
+      <div><b>75+</b><span>ready-made builds</span></div>
+      <div><b>MCP</b><span>built in for AI agents</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= WHAT'S NEW ================= -->
+<section id="new" style="padding-top: 60px;">
+  <div class="wrap">
+    <div class="upd rv">
+      <div class="l">
+        <div class="vbadge"><b id="new-ver">Version 0.17.0</b><span class="kicker" style="margin:0">Latest update</span><span id="new-date">Released December 20, 2026</span></div>
+        <h2>Model like Blender, <span class="muted">find every export.</span></h2>
+        <p class="lead" style="font-size:16.5px">The mesh tools Blender modelers use every day: inset, bevel, loop cut, bridge, spin, booleans, join, set origin, apply transform and the 3D cursor. And exports now show up in your phone's Files app.</p>
+        <ul class="ticks">
+          <li><b>New in 0.17.0, we're Zalinius:</b> NexusWorks has a new name and a new logo. Your saved projects carry over.</li>
+          <li><b>New in 0.17.0, home screen:</b> a page of its own to start a baseplate, a game or the demo, open recent projects, play multiplayer or connect an AI.</li>
+          <li><b>New in 0.17.0, Studio look:</b> a clean grey editor with blue highlights, and new projects start on a grey baseplate with a grid, a spawn pad, a blue daylight sky and the sun.</li>
+          <li><b>New in 0.17.0, AI Output:</b> see what your AI is doing as it works. Each step pops up like a notification ("Added Roof", "Textured Wall", "Built 37 things"), mistakes show in red, and tapping one opens the full log.</li>
+          <li><b>New in 0.17.0, joystick:</b> on phones and tablets, drag the on-screen stick to move around your build and hold the arrows to go up or down (View > Joystick to turn it on or off).</li>
+          <li><b>New in 0.17.0, better characters:</b> R6 and R15 characters now have the classic rounded head and a smiling face, without joint lines in the way.</li>
+          <li><b>New in 0.16.0, AI textures:</b> your AI can give any part a real texture by name: wood, planks, brick, stone, concrete, metal, rust, marble, tiles, grass, dirt, sand, fabric, carbon, camo, scales, roof, leather, ice, lava and more, in any two colours and tile size.</li>
+          <li><b>New in 0.16.0, better AI modeling:</b> curved pipes, cables and tails (sweep), round vases, bottles and wheels (lathe), and any flat outline pushed into 3D (extrude), so AI builds are no longer only boxes.</li>
+          <li><b>New in 0.16.0, AI animation:</b> one command animates parts: doors that swing on their hinge, spin, bob, bounce, pulse, shake, swing, slide, drop in, pop in, orbit, follow a path, wobble, flip, hover and look around, with timing, repeats and stagger.</li>
+          <li><b>New in 0.15.0, UI Creator 2.0:</b> things Roblox UI can't do on its own: 3-colour gradients, gradient text, gradient borders, slanted (parallelogram) buttons and frames, 3D tilt that leans toward your finger or mouse, 3D flips, parallax depth layers, staggered list animations, text outlines in any colour and size, bold and italic, 8 new fonts (Oswald, Michroma, Marker, Titillium, Nunito, Amatic, Typewriter, Denk One) and a new Input box players can type in. New animations: Flip In, Elastic, Drop In, Shake, Breathe, 3D Flip, 3D Sway, 3D Tilt, Glow, Flash and Pop</li>
+          <li><b>New in 0.15.0, real .rbxm export:</b> the UI Creator now saves a binary <b>.rbxm</b> (Roblox Studio: right-click StarterGui → Insert from File). On Android a "Save or send your file" menu opens after exporting, so you can put it in Drive, Files, Discord or anywhere else</li>
+          <li><b>New in 0.14.0, AI builds in the background:</b> leave the app and ChatGPT, Claude or Gemini keeps building. On Android a notification shows while the AI works and tells you when it is done; on iPhone the AI keeps going for as long as iOS allows, then picks up the moment you come back. Work is saved as it goes, and a job is never done twice</li>
+          <li><b>New in 0.14.0, AI activity:</b> Connect AI now lists every AI job with its status, errors and time, and a live "AI building" line shows in the 3D view. Cancel waiting jobs with one tap</li>
+          <li><b>New in 0.14.0, Roblox UI Creator:</b> design animated menus, shops, HUDs and loading screens with icons, gradients and background effects, preview them, and export a ready-to-use ScreenGui (.rbxmx) for Roblox Studio. Find it on the "Roblox UI" button</li>
+          <li><b>New in 0.14.0, labels everywhere:</b> every toolbar button now says what it does (Select, Move, Add, Extrude, Zoom, Pan...)</li>
+          <li><b>New in 0.13.1, smooth on phones:</b> no more 30 FPS cap. Phones now run at 60 FPS, and 90/120 Hz screens (iPhone Pro, Galaxy, Pixel...) run at their full speed. The FPS shows in the corner of the 3D view</li>
+          <li><b>New in 0.13.1, fewer crashes:</b> big scenes and heavy meshes no longer close the app on Android and iPhone (the app now has 8x more working memory for deep jobs), and phones skip a graphics setting some Android GPUs failed on</li>
+          <li><b>New in 0.13.1, faster AI:</b> Zalinius answers your AI several times faster between steps. Scene checks are up to 30x smaller, so ChatGPT reads them in seconds instead of minutes. One wrong step no longer throws away a whole build: the rest is kept and only the bad step is sent back. The AI can also boolean, join, set origin and apply transforms inside one batch</li>
+          <li><b>Exports in your Files app:</b> on Android, exports go into <b>Downloads/Zalinius</b> through Android's own Downloads system, so they appear in the Files app straight away. On iPhone and iPad a <b>Save to Files</b> sheet opens so you choose where it goes (it also stays in Files → On My iPhone → Zalinius)</li>
+          <li><b>Blender-style Edit Mode tools:</b> Inset (I), Bevel (Ctrl B), Loop Cut (Ctrl R), Bridge Edge Loops, Spin (lathe around the 3D cursor), Poke, Duplicate (Shift D), Separate (P), Merge by Distance, Dissolve Faces and Vertices, Triangulate (Ctrl T), Tris to Quads (Alt J), Recalculate Normals (Shift N), Smooth and Randomize</li>
+          <li><b>Adjust Last Operation:</b> after an inset, bevel, loop cut or spin, a small panel lets you change the width, cuts or steps and see it update, just like Blender's F9 panel</li>
+          <li><b>Better selecting:</b> Select Linked (Ctrl L), Edge Loops (Alt click), Select More and Less (Ctrl + / Ctrl −)</li>
+          <li><b>Booleans:</b> cut holes, merge shapes or keep only the overlap (Object → Boolean). Doors and windows in walls, bolt holes, carved shapes</li>
+          <li><b>Object tools:</b> Join (Ctrl J), Set Origin (to geometry, bottom or 3D cursor), Apply Transform (Ctrl A) and Snap (Shift S) with a movable 3D cursor</li>
+          <li><b>4 new modifiers:</b> Bevel (rounds sharp edges), Wireframe, Weld and Triangulate</li>
+          <li><b>On phones:</b> the wrench button in Edit Mode opens every mesh tool, and in Object Mode it opens Boolean, Join and Set Origin. All of them are in the Tools window search too</li>
+          <li><b>AI builds with them:</b> your AI can now inset, bevel, loop cut, spin and boolean-cut models through MCP, so it can make cleaner, more detailed models</li>
+          <li><b>Split screen works:</b> on Android and iPad you can use split screen, pop-up view or Slide Over and Zalinius keeps running instead of closing. The layout adapts to tall, narrow windows</li>
+          <li><b>Exports you can find:</b> on Android, exports now go to <b>Download/Zalinius</b> (the old folder was hidden on new phones). The message after exporting shows exactly where the file went</li>
+          <li><b>Lighter Roblox files:</b> flat rectangles export as one part instead of four wedges and detailed meshes share a budget, so a furnished house went from about 64,000 parts to about 15,000 and opens smoothly in Studio</li>
+          <li><b>R15 characters:</b> Add → Roblox R15 Character: 15 parts with elbows, wrists, knees and ankles. All 9 animations work on R15 (elbows and knees bend with the walk), and it exports with Humanoid, Motor6Ds and the animation, next to the classic R6</li>
+          <li><b>Import .rbxm, .rbxmx, .glb and .obj:</b> File → Import Model. Roblox models keep their parts, wedges, balls, cylinders and Model groups; glTF models keep their colours and textures. Drop files on the window on PC</li>
+          <li><b>Export .glb:</b> File → Export glTF for Blender, Roblox Studio's Import 3D, Sketchfab and game engines, with textures included</li>
+          <li><b>Roblox parts:</b> Wedge, Corner Wedge, Spawn Location, Seat and Truss, which arrive in Studio as the real part types. Snap to Studs rounds positions and sizes to whole studs</li>
+          <li><b>Roblox Check:</b> Tools → Roblox Check tells you what will lag or break in Studio (too many parts, huge or tiny parts, dense meshes) and how to fix it</li>
+          <li><b>New blocky look:</b> square, bevelled buttons and a pixel font, the new default. Other themes are still in Preferences</li>
+          <li><b>Faster textured models:</b> the 3D view no longer copies every texture's coordinates each frame</li>
+          <li><b>Image importing:</b> Add → Image. Paste a picture's link (long-press it on Google → Copy image address) or pick one from your Zalinius folder. Use it as a picture or poster, a reference board to build over, a texture on an object, a 3D logo cut out of the picture, or terrain where brighter is higher. Your AI can find pictures on Google and import them itself</li>
+          <li><b>Mesh Generator for Roblox:</b> Add → Mesh Generator makes rocks, crystals, trees, bushes, mushrooms, swords, axes, terrain, islands, clouds, gems, vases, barrels, coins, hearts and stars. Each is one mesh with its colours baked in (one MeshPart), and every tap makes a new variation</li>
+          <li><b>Roblox mesh export:</b> turn anything, even a whole house, into one Roblox mesh: .obj + texture, automatically kept under Roblox's 20,000-triangle limit. In Studio use Import 3D. Or join the parts into one mesh right in the app</li>
+          <li><b>Find any tool:</b> the Tools button (F3 on PC) opens every tool by name, in sections, with a short note on what each does, and a search box: type "mirror", "sculpt" or "roblox"</li>
+          <li><b>Fewer crashes:</b> an error no longer closes the app. Zalinius catches it and keeps going, uses less memory for undo, and frees pictures you delete. If something does go wrong, Help → Copy Crash Report gives a report you can send</li>
+          <li><b>New phone layout:</b> one icon bar on top, big Outliner, Properties, Add, Tools, AI and Play buttons on the side, and panels that float over the 3D view only when you open them. The 3D view gets the whole screen</li>
+          <li><b>Much faster:</b> the 3D view is now lit by the graphics chip, so big scenes stay smooth (about 5 times less work per frame)</li>
+          <li><b>Export to Roblox:</b> File → Export to Roblox saves an .rbxm you open in Roblox Studio with Insert from File. Every shape comes along, and R6 characters arrive rigged, with their animation</li>
+          <li><b>R6 rigs, sounds, parenting:</b> Roblox-style R6 characters with 9 animations (walk, run, jump, wave, dance and more), 24 sound effects you can place on the timeline, and parenting so parts follow each other</li>
+          <li><b>New modifiers:</b> Displace, Taper, Inflate and Decimate. Subdivision is capped so phones stay fast, and AI screenshots show the real 3D view</li>
+          <li><b>Builds:</b> houses with a living room, bedroom, kitchen and dining room, with stairs if you ask for more floors. Also 6 kinds of rooms and about 40 furniture and outdoor pieces. Find them in <b>Add → Builds</b></li>
+          <li><b>Smarter AI:</b> ask for "a house with an interior", "a bedroom" or "a castle" and the AI builds the whole thing</li>
+          <li><b>Build in the background:</b> leave the app while the AI builds. Nothing fails: its work is saved and appears when you come back</li>
+          <li><b>Cleaner AI models:</b> parts are the right size and line up, so cars, buildings and characters no longer come out broken or full of gaps</li>
+          <li><b>Faster detailed builds:</b> 30+ more one-step builds: sports car, truck, bus, airplane, helicopter, boat, rocket, train, people, robots, dogs, cats, horses, skyscrapers, roads, mountains, volcanoes, campfires and more. The AI is also told to send all its parts at once instead of one by one</li>
+          <li><b>Move it as one:</b> move, turn, copy, recolour or open up a whole build at once</li>
+        </ul>
+        <div class="btns">
+          <a class="btn go" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Get the update</a>
+          <a class="btn" href="#changes">All updates</a>
+        </div>
+      </div>
+      <div class="r"><img src="img/build-inside.jpg" alt="A Zalinius house with the roof taken off, showing the furnished living room, bedroom and kitchen" loading="lazy" width="1280" height="720"></div>
+    </div>
+    <div class="howup rv">
+      <div><b>Updating on Android</b>Download the new APK and tap Install. If Android says it can't install over the old app, uninstall the old one first (save any scenes you want to keep).</div>
+      <div><b>Updating on iPhone &amp; iPad</b>Download the new IPA and open it in AltStore or Sideloadly again. It replaces the old version.</div>
+      <div><b>Updating on Windows</b>Download the new .exe and use it instead of the old one. Your scenes stay in your Documents folder.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUILDS ================= -->
+<section id="builds" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="kicker" style="color:#ffa468">New in 0.10</div>
+      <h2>Don't start from a cube. <span class="muted">Start from a house.</span></h2>
+      <p class="lead">Builds are complete, detailed models made of real parts you can still edit. Drop one in from <b>Add → Builds</b>, or just ask your AI.</p>
+    </div>
+    <div class="gal rv">
+      <figure><img src="img/build-house.jpg" alt="A two-storey Zalinius house with a garden, trees, a street lamp, a fence and a car" loading="lazy" width="1280" height="720"><figcaption>A 2-storey house, tree, pine, car, street lamp and fence: six builds</figcaption></figure>
+      <figure><img src="img/build-inside.jpg" alt="Inside a Zalinius house: sofa, TV, bed, kitchen and stairs" loading="lazy" width="1280" height="720"><figcaption>Take the roof off: every room is furnished</figcaption></figure>
+      <figure><img src="img/build-world.jpg" alt="A castle, bridge, obby course, market stall and block stacks built in Zalinius" loading="lazy" width="1280" height="720"><figcaption>Castle, bridge, obby course, market stall and blocks</figcaption></figure>
+    </div>
+    <div class="bgroups rv">
+      <div class="fc"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><h3>Houses</h3><p>1 to 5 floors with stairs, glass windows, doors, a porch, a chimney and a garden. Choose the size, roof and colours.</p>
+        <div class="chips"><span class="chip">Gable roof</span><span class="chip">Flat roof</span><span class="chip">No roof</span><span class="chip">Furnished</span></div></div>
+      <div class="fc"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6"/><path d="M3 15h18M5 18v2M19 18v2"/></svg></div><h3>Rooms</h3><p>Open cutaway rooms, fully furnished and lit.</p>
+        <div class="chips"><span class="chip">Living room</span><span class="chip">Bedroom</span><span class="chip">Kitchen</span><span class="chip">Dining</span><span class="chip">Office</span><span class="chip">Bathroom</span></div></div>
+      <div class="fc"><div class="ic c-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/></svg></div><h3>Furniture</h3><p>Each piece is made of separate, named parts.</p>
+        <div class="chips"><span class="chip">Sofa</span><span class="chip">Armchair</span><span class="chip">Bed</span><span class="chip">Wardrobe</span><span class="chip">Bookshelf</span><span class="chip">Desk</span><span class="chip">TV</span><span class="chip">Kitchen counter</span><span class="chip">Fridge</span><span class="chip">Table</span><span class="chip">Chair</span><span class="chip">Lamp</span><span class="chip">Rug</span><span class="chip">Plant</span><span class="chip">Toilet</span><span class="chip">Bathtub</span><span class="chip">Sink</span></div></div>
+      <div class="fc"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 6 9H6z"/><path d="m12 7 7 10H5z"/><path d="M12 17v5"/></svg></div><h3>Outdoor &amp; games</h3><p>Props for worlds and games.</p>
+        <div class="chips"><span class="chip">Oak &amp; pine trees</span><span class="chip">Bush</span><span class="chip">Rock</span><span class="chip">Fence</span><span class="chip">Street lamp</span><span class="chip">Bench</span><span class="chip">Car</span><span class="chip">Castle</span><span class="chip">Tower</span><span class="chip">Bridge</span><span class="chip">Well</span><span class="chip">Market stall</span><span class="chip">Crate</span><span class="chip">Chest</span><span class="chip">Sword</span><span class="chip">Obby course</span><span class="chip">Block stack</span><span class="chip">Block pyramid</span><span class="chip">Brick wall</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOUR ================= -->
+<section id="tour">
+  <div class="wrap center rv">
+    <div class="kicker">The tour</div>
+    <h2>A real 3D studio, <span class="muted">built for touch.</span></h2>
+    <p class="lead">The layout you know from Blender (Outliner, Properties, Timeline and a big 3D viewport) with large touch targets, gestures and a layout that fits every screen.</p>
+  </div>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="model">Model</button>
+      <button class="tab" data-t="sculpt">Sculpt &amp; Paint</button>
+      <button class="tab" data-t="rig">Rig &amp; Animate</button>
+      <button class="tab" data-t="physics">Physics</button>
+      <button class="tab" data-t="fx">Effects</button>
+      <button class="tab" data-t="render">Render</button>
+      <button class="tab" data-t="play">Play</button>
+    </div>
+
+    <div class="panel on" id="p-model">
+      <div class="img"><img src="img/editor.jpg" alt="Object mode with the Outliner and Properties" loading="lazy"></div>
+      <div class="txt">
+        <h3>Model</h3>
+        <p>Start from 10 primitives and shape them in Edit Mode, with modifiers you can change at any time.</p>
+        <ul class="ticks">
+          <li>Plane, Cube, Circle, UV and Ico Sphere, Cylinder, Cone, Torus, Grid, Capsule</li>
+          <li>Vertex, edge and face select; extrude, subdivide and transform</li>
+          <li>Subdivision Surface, Mirror, Array, Solidify, Smooth and Twist modifiers</li>
+          <li>Undo and redo, OBJ export, files saved on your device</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="p-sculpt">
+      <div class="img"><img src="img/sculpt.jpg" alt="A smooth subdivided model" loading="lazy"></div>
+      <div class="txt">
+        <h3>Sculpt &amp; Paint</h3>
+        <p>Push and pull your mesh like clay with your finger, then paint colour straight onto it.</p>
+        <ul class="ticks">
+          <li>Sculpt brushes: Draw, Inflate, Smooth, Grab, Flatten and Pinch</li>
+          <li>Brush size, strength and mirror symmetry</li>
+          <li>Texture Paint brushes: Draw, Soften, Erase and Fill</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="p-rig">
+      <div class="img"><img src="img/rig.jpg" alt="A rigged character in Pose Mode" loading="lazy"></div>
+      <div class="txt">
+        <h3>Rig &amp; Animate</h3>
+        <p>Give your characters a skeleton, pose them and bring them to life on the timeline.</p>
+        <ul class="ticks">
+          <li>Armatures with bones you extrude and parent, like in Blender</li>
+          <li>Automatic skin weights, then Pose Mode</li>
+          <li>Keyframes, Timeline, Dope Sheet and Graph Editor with easing curves</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="p-physics">
+      <div class="img"><img src="img/explode.jpg" alt="A bomb exploding in a physics playtest" loading="lazy"></div>
+      <div class="txt">
+        <h3>Physics</h3>
+        <p>Press F8 or tap Physics to drop everything into a live simulation, and grab and throw parts with your finger.</p>
+        <ul class="ticks">
+          <li>Rigid or squishy bodies with bounciness, anchored or free</li>
+          <li>Ready parts: Ball, Jelly Cube, Squishy Ball, Metal Crate, Bomb, Fireball, Platform, Ramp</li>
+          <li>Impact effects and sounds: Boing, Thud, Clink, Pop, Splat, Squish, Boom</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="p-fx">
+      <div class="img"><img src="img/vfx.jpg" alt="Campfire, magic portal and fountain particles" loading="lazy"></div>
+      <div class="txt">
+        <h3>Effects</h3>
+        <p>GPU particles that glow and light up the scene around them.</p>
+        <ul class="ticks">
+          <li>Emitters: Campfire, Torch, Smoke, Steam, Fountain, Sparkles, Magic Portal, Fireflies, Snow, Rain</li>
+          <li>Trails: Fire, Smoke, Sparkles, Bubbles, Rainbow, Magic, Electric, Snow</li>
+          <li>Impacts: Dust, Sparks, Confetti, Stars, Splash, Explosion, Hearts and more</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="p-render">
+      <div class="img"><img src="img/render.jpg" alt="A path-traced render with glowing and glossy materials" loading="lazy"></div>
+      <div class="txt">
+        <h3>Render</h3>
+        <p>The Nexus Path Tracer renders soft shadows, glossy metal, glass-like shine and glowing materials.</p>
+        <ul class="ticks">
+          <li>Materials with colour, metallic, roughness and emission</li>
+          <li>Progressive rendering that gets cleaner while you watch</li>
+          <li>Save renders as PNG images</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" id="p-play">
+      <div class="img"><img src="img/phonegame.jpg" alt="A game running on an iPhone with joystick and jump button" loading="lazy"></div>
+      <div class="txt">
+        <h3>Play</h3>
+        <p>Press F5 or the green Play button and your scene becomes a game, right inside the editor.</p>
+        <ul class="ticks">
+          <li>On-screen joystick and Jump button on phones; WASD and Space on PC</li>
+          <li>Score, timer, checkpoints and a win screen</li>
+          <li>Stop at any time and keep editing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section id="features" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="kicker">Everything inside</div>
+      <h2>One app. <span class="muted">The whole pipeline.</span></h2>
+      <p class="lead">From the first cube to a finished multiplayer game, with no extra plugins and nothing else to install.</p>
+    </div>
+    <div class="grid rv">
+      <div class="fc"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></div><h3>Modeling</h3><p>Primitives, Edit Mode tools and six non-destructive modifiers.</p></div>
+      <div class="fc"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><h3>Builds</h3><p>75+ ready-made models: furnished houses, rooms, furniture, vehicles, people, animals, city and nature.</p></div>
+      <div class="fc"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20c4 0 5-3 5-5a3 3 0 1 1 3 3"/><path d="m11 12 8-8 1 1-8 8"/></svg></div><h3>Sculpting</h3><p>Six clay brushes with symmetry, made for fingers and a mouse.</p></div>
+      <div class="fc"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 3-2 4-4 4h-2a2 2 0 0 0-1 3.7A1.5 1.5 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1.3"/><circle cx="12" cy="7" r="1.3"/><circle cx="16.5" cy="10.5" r="1.3"/></svg></div><h3>Texture painting</h3><p>Paint colour onto models with Draw, Soften, Erase and Fill.</p></div>
+      <div class="fc"><div class="ic c-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4" r="2"/><path d="M12 6v7m0 0-4 8m4-8 4 8M6 9h12"/></svg></div><h3>Rigging</h3><p>Armatures, bones, automatic weights and Pose Mode.</p></div>
+      <div class="fc"><div class="ic c-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c3 0 4-10 9-10s6 10 9 10"/><path d="M3 21h18"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/></svg></div><h3>Animation</h3><p>Keyframes, Dope Sheet and a Graph Editor with easing.</p></div>
+      <div class="fc"><div class="ic c-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div><h3>Path tracing</h3><p>Realistic renders with light, shadow, metal and glow.</p></div>
+      <div class="fc"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="5"/><path d="M14 4c2 1 4 3 5 6M13 8c1 .5 2 1.5 2.5 3"/></svg></div><h3>Physics</h3><p>Rigid and squishy bodies, anchoring, grab and throw.</p></div>
+      <div class="fc"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-13-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 8 0 5 3 9 7 9z"/></svg></div><h3>VFX</h3><p>Glowing GPU particles: fire, smoke, magic, rain, snow and more.</p></div>
+      <div class="fc"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div><h3>Sound effects</h3><p>Built-in sounds for impacts, pickups and game events.</p></div>
+      <div class="fc"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg></div><h3>Game maker</h3><p>15 drag-in behaviours, scripting and instant Play.</p></div>
+      <div class="fc"><div class="ic c-discord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4.5"/></svg></div><h3>Multiplayer</h3><p>Host a game, share a code, build and play together from anywhere.</p></div>
+      <div class="fc"><div class="ic c-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M9 15c1 1 2 1.5 3 1.5s2-.5 3-1.5"/></svg></div><h3>AI control</h3><p>Let ChatGPT, Claude, Gemini or Grok build with you, on phone or PC.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME MAKER ================= -->
+<section id="games">
+  <div class="wrap split">
+    <div class="rv">
+      <div class="kicker">Game maker</div>
+      <h2>Press Play. <span class="muted">It's a game.</span></h2>
+      <p class="lead">Like Unity or Roblox Studio, but it fits in your pocket. Turn any object into a game part with one tap, or write your own behaviour in a few lines.</p>
+      <div class="chips">
+        <span class="chip">Spawn</span><span class="chip">Checkpoint</span><span class="chip">Coin</span><span class="chip">Lava (Kill)</span><span class="chip">Goal</span><span class="chip">Jump Pad</span><span class="chip">Speed Pad</span><span class="chip">Teleport</span><span class="chip">Spinner</span><span class="chip">Bob</span><span class="chip">Moving Platform</span><span class="chip">Enemy</span><span class="chip">Emitter</span><span class="chip">Touch Sound</span><span class="chip">Ghost</span>
+      </div>
+      <div class="code">
+        <div class="top"><span class="dot"></span>Spinner.script &nbsp;·&nbsp; one of the built-in templates</div>
+<pre><span class="c">// Spins this object; faster each time it is touched.</span>
+<span class="k">fn</span> <span class="f">start</span>() {
+    <span class="p">this</span>.speed = <span class="n">90.0</span>;
+}
+
+<span class="k">fn</span> <span class="f">update</span>(dt) {
+    <span class="p">this</span>.<span class="f">rotate</span>(<span class="n">0.0</span>, <span class="n">0.0</span>, <span class="p">this</span>.speed * dt);
+}
+
+<span class="k">fn</span> <span class="f">touched</span>(player) {
+    <span class="p">this</span>.speed += <span class="n">90.0</span>;
+    <span class="f">vfx</span>(<span class="s">"sparks"</span>, <span class="p">this</span>.pos);
+}</pre>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="frame"><img src="img/gametab.jpg" alt="The Lava Obby template with the Game tab open" loading="lazy"></div>
+      <ul class="ticks" style="margin-top:26px">
+        <li><b>File → New Game</b> opens a playable lava obstacle course to remix</li>
+        <li>Script editor with templates, help, and functions like <code>message</code>, <code>spawn_part</code>, <code>explode</code>, <code>sound</code> and <code>win</code></li>
+        <li>Several camera styles, and game settings like time limit and lives</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MULTIPLAYER ================= -->
+<section id="multiplayer" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="wrap">
+    <div class="split rev">
+      <div class="rv">
+        <div class="kicker" style="color:#8c96ff">Multiplayer</div>
+        <h2>Build together. <span class="muted">Play together.</span></h2>
+        <p class="lead">Tap <b>Host a game</b>, send your 6-letter game code, and friends join from anywhere. Everyone builds in the same scene live, and when you press Play, everyone joins the game.</p>
+        <ul class="ticks" style="margin-top:24px">
+          <li><b>Log in with Discord:</b> play with your Discord name and avatar</li>
+          <li><b>Discord-only rooms:</b> hosts can let in only players who are logged in</li>
+          <li><b>From anywhere:</b> games go through the Zalinius relay on Cloudflare, nothing to set up</li>
+          <li><b>Game codes:</b> share a short code, or post it to your Discord server in one tap</li>
+        </ul>
+      </div>
+      <div class="rv"><div class="frame"><img src="img/team.jpg" alt="Team Create window with Discord login and players" loading="lazy"></div></div>
+    </div>
+    <div class="steps rv">
+      <div class="step"><div class="ic c-discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3A17 17 0 0 0 1.8 17a16.8 16.8 0 0 0 5 2.6l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.8 16.8 0 0 0 5-2.6 17 17 0 0 0-2.9-11.7ZM8.7 14.6c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg></div><h3>Open Multiplayer</h3><p>Tap the people button in the top bar (or <b>Multiplayer</b> on the start screen) and type your name.</p></div>
+      <div class="step"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></div><h3>Host a game</h3><p>Tap <b>Host a game</b>. You get a game code like <b>K7M2QX</b>.</p></div>
+      <div class="step"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></div><h3>Play together</h3><p>Friends type the code and tap <b>Join</b>. Build together, then tap <b>Play together</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MOBILE ================= -->
+<section id="mobile">
+  <div class="wrap split">
+    <div class="rv" style="position:relative">
+      <div class="frame" style="border-radius:28px; padding:8px; background:#1c1d21"><img src="img/land.jpg" alt="Zalinius in landscape on an iPhone" loading="lazy" style="border-radius:21px"></div>
+    </div>
+    <div class="rv">
+      <div class="kicker" style="color:#4fd788">Made for phones</div>
+      <h2>Feels at home <span class="muted">in your hand.</span></h2>
+      <p class="lead">Zalinius isn't a desktop app squeezed onto a phone. Every panel is sized in real points, so it looks right from compact phones to a Pro Max or a tablet.</p>
+      <ul class="ticks" style="margin-top:24px">
+        <li>Tap to select, one finger to orbit, pinch to zoom, two fingers to pan</li>
+        <li>Stays clear of the notch, Dynamic Island and home bar</li>
+        <li>Compact layout in landscape so the 3D view stays big</li>
+        <li>Six themes: Blender Dark, Blender Light, Midnight, Nexus, Forest, High Contrast</li>
+        <li>Your logo on the home screen, and files saved on the device</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AI ================= -->
+<section id="ai" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="wrap split rev">
+    <div class="rv">
+      <div class="kicker" style="color:#b39dff">AI ready</div>
+      <h2>Let an AI <span class="muted">build with you.</span></h2>
+      <p class="lead">Turn on one switch and paste your private link into ChatGPT, Claude, Gemini, Grok or Claude Code. The AI can then build whole houses and worlds, make objects, sculpt, paint, rig, animate, render, build game levels and even play-test them, while you watch it happen.</p>
+      <div class="prompts">
+        <div>Build a 2-storey house with an interior and a garden</div>
+        <div>Make a cozy bedroom and a kitchen next to it</div>
+        <div>Build a castle on a hill with a bridge in front</div>
+        <div>Make a rainbow stack of 10 blocks</div>
+        <div>Make a small village with 3 houses, trees and street lamps</div>
+        <div>Build an obby with lava, jump pads and a goal, then test it</div>
+      </div>
+      <ul class="ticks" style="margin-top:24px">
+        <li><b>Anywhere:</b> tap the purple <b>AI</b> button in the top bar, turn it on, tap <b>Copy link</b> and add it to your AI as a custom MCP connector. Works on phone and PC, no setup</li>
+        <li><b>Keep Zalinius on screen</b> while the AI builds (split screen on a phone, or use a PC). A phone pauses apps in the background</li>
+        <li><b>On this computer:</b> <b>Preferences → Local MCP</b> runs a server on your own device for Claude Code, Cursor and other desktop tools</li>
+        <li>Your link is private: tap <b>New link</b> any time to switch the old one off</li>
+      </ul>
+    </div>
+    <div class="rv">
+      <div class="term">
+        <div class="top"><i></i><i></i><i></i><span><button class="copy" data-copy='claude mcp add --transport http nexusworks "http://127.0.0.1:9876/mcp"'>Copy command</button></span></div>
+<pre><span class="d">$</span> claude mcp add --transport http nexusworks "http://127.0.0.1:9876/mcp"
+<span class="ok">✓ Added HTTP MCP server nexusworks</span>
+
+<span class="u">&gt; Build a small obby with lava, five jump pads and a goal, then play-test it.</span>
+
+<span class="d">● scene_batch</span>  add 12 parts, set behaviours
+<span class="d">● scene_command</span>  play_game
+<span class="d">● scene_screenshot</span>
+<span class="ok">Done. The course is ready: spawn → 5 jump pads → goal.</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section id="download">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="kicker" style="color:#4fd788">Download</div>
+      <h2>Get Zalinius. <span class="muted">It's free.</span></h2>
+      <p class="lead">No account needed to create. Pick your device below. We've highlighted the one you're on.</p>
+    </div>
+    <div class="dl rv" id="dl">
+      <div class="card" id="card-android">
+        <span class="you">Your device</span>
+        <div class="os"><svg viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48 19.44 6.3a.38.38 0 0 0-.66-.38l-1.87 3.23a11.6 11.6 0 0 0-9.82 0L5.22 5.92a.38.38 0 1 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z"/></svg></div>
+        <h3>Android</h3>
+        <p class="req">Android 5.0 or newer · phones and tablets</p>
+        <a class="btn go" id="dl-android" href="downloads/Zalinius.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download APK</a>
+        <div class="meta" id="size-android"></div>
+        <ol>
+          <li>Tap <b>Download APK</b>, then open the file.</li>
+          <li>If asked, allow your browser to <b>install unknown apps</b>.</li>
+          <li>Tap <b>Install</b>. Zalinius appears on your home screen.</li>
+        </ol>
+      </div>
+
+      <div class="card" id="card-ios">
+        <span class="you">Your device</span>
+        <div class="os"><svg viewBox="0 0 24 24" fill="#f2f2f2"><path d="M16.37 12.6c-.02-2.36 1.93-3.5 2.02-3.55a4.35 4.35 0 0 0-3.42-1.85c-1.45-.15-2.84.86-3.58.86-.74 0-1.88-.84-3.09-.82A4.58 4.58 0 0 0 4.43 9.6c-1.65 2.86-.42 7.080 1.18 9.4.79 1.130 1.72 2.4 2.94 2.36 1.18-.05 1.63-.76 3.06-.76 1.42 0 1.83.76 3.08.74 1.27-.02 2.07-1.15 2.84-2.29a10.1 10.1 0 0 0 1.29-2.65 4.1 4.1 0 0 1-2.45-3.8ZM14.03 5.68A4.17 4.17 0 0 0 15 2.7a4.25 4.25 0 0 0-2.75 1.42 3.97 3.97 0 0 0-1 2.89 3.5 3.5 0 0 0 2.78-1.33Z"/></svg></div>
+        <h3>iPhone &amp; iPad</h3>
+        <p class="req">iOS / iPadOS 13 or newer · install with AltStore or Sideloadly</p>
+        <a class="btn go" id="dl-ios" href="downloads/Zalinius.ipa" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download IPA</a>
+        <div class="meta" id="size-ios"></div>
+        <ol>
+          <li>Install <a href="https://altstore.io" rel="noopener">AltStore</a>, or <a href="https://sideloadly.io" rel="noopener">Sideloadly</a> on a computer.</li>
+          <li>Open the IPA with AltStore (or drag it into Sideloadly) and sign in with your Apple ID.</li>
+          <li>On the iPhone: <b>Settings → General → VPN &amp; Device Management</b> and trust your Apple ID.</li>
+          <li>With a free Apple ID, refresh it every 7 days (AltStore can do this for you).</li>
+        </ol>
+      </div>
+
+      <div class="card" id="card-windows">
+        <span class="you">Your device</span>
+        <div class="os"><svg viewBox="0 0 24 24" fill="#4fa6f0"><path d="M3 5.5 10.4 4.5v7H3v-6Zm0 13 7.4 1v-7H3v6Zm8.3 1.1L21 21v-8.5h-9.7v7.1Zm0-15.2v7.1H21V3l-9.7 1.4Z"/></svg></div>
+        <h3>Windows</h3>
+        <p class="req">Windows 10 or 11 · 64-bit · portable, no installer</p>
+        <a class="btn go" id="dl-windows" href="downloads/Zalinius-Windows-x64.exe" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download .exe</a>
+        <div class="meta" id="size-windows"></div>
+        <ol>
+          <li>Download <b>Zalinius-Windows-x64.exe</b> and double-click it.</li>
+          <li>If SmartScreen warns, click <b>More info → Run anyway</b>. The app isn't code-signed yet.</li>
+          <li>Keep the .exe anywhere you like. Your files go to your Documents folder.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note rv">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div>These are early test builds, made automatically from the latest code. <span id="build-meta">Each new version replaces these files, so check back for updates.</span> Your app shows its version on the start screen (and in the bottom bar on PC): compare it with <b id="note-ver">the version above</b> to see whether you need to update.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" style="padding-top: 40px;">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="kicker">FAQ</div>
+      <h2>Questions, answered.</h2>
+    </div>
+    <div class="faq rv">
+      <details><summary>Is Zalinius free?</summary><p>Yes. Every feature is included, with no ads, subscriptions or in-app purchases.</p></details>
+      <details><summary>Why isn't it on the App Store or Google Play?</summary><p>Not yet. For now you install it directly: the Android APK installs like any app once you allow it, and on iPhone you sign it with your own Apple ID using AltStore or Sideloadly. Apple only lets apps from the App Store or signed by a developer run on iPhone.</p></details>
+      <details><summary>Do I need a Discord account?</summary><p>Only if you want to log in for multiplayer. Everything else works without an account, and you can also join games as a guest with any name, unless the host only allows Discord players.</p></details>
+      <details><summary>What does Discord login share?</summary><p>Only your Discord ID, display name and avatar (Discord's "identify" permission). Zalinius never sees your Discord password or email.</p></details>
+      <details><summary>Can I play with friends over the internet?</summary><p>Yes. Tap <b>Multiplayer → Host a game</b> and send your friends the 6-letter game code. They tap <b>Join a friend</b>, type the code, and you're building and playing together from anywhere.</p></details>
+      <details><summary>How do I update to the newest version?</summary><p>Download the new file from this page and install it the same way as before. Android installs it over the old app (if it refuses, uninstall the old one first). On iPhone, open the new IPA in AltStore or Sideloadly. On Windows, use the new .exe. The app shows its version number on its start screen.</p></details>
+      <details><summary>Will updating delete my scenes?</summary><p>Installing over the old app keeps them. Uninstalling the Android app first also removes its saved scenes, so export or copy anything you want to keep before you do.</p></details>
+      <details><summary>What are Builds?</summary><p>Ready-made models made of real, named parts: furnished houses, rooms, furniture, trees, cars, castles and more. Add them from <b>Add → Builds</b> or ask your AI. You can still move, recolour or delete any part, or the whole build at once.</p></details>
+      <details><summary>The AI is slow. What can I do?</summary><p>Keep Zalinius open on screen while the AI works, and start a new chat after updating so the AI gets the latest instructions. Most of the time is the AI thinking between steps; Zalinius tells it to do big builds in one step.</p></details>
+      <details><summary>Can I open my files on another device?</summary><p>Yes. Scenes are saved as files, and you can export models as OBJ to use in Blender and other 3D apps.</p></details>
+      <details><summary>Windows says the app is unrecognised. Is it safe?</summary><p>The warning appears because the .exe isn't code-signed yet, which costs money and isn't set up for test builds. Click <b>More info → Run anyway</b>. The file is built automatically by GitHub from the project's source code.</p></details>
+      <details><summary>How do I connect ChatGPT or another AI?</summary><p>In Zalinius tap the purple <b>AI</b> button in the top bar (or File → Preferences → Connect AI), turn it on and tap Copy link. In your AI app add a custom MCP connector (sometimes called a connector or MCP server) and paste the link. Keep Zalinius open while the AI works, and don't share the link: anyone who has it can edit your scene.</p></details>
+      <details><summary>What is MCP?</summary><p>The Model Context Protocol is a standard way for AI assistants to use apps. With it turned on, an assistant like Claude can see and change your scene using the same tools you do.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHANGELOG ================= -->
+<section id="changes" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="kicker">What's new</div>
+      <h2>Getting better, fast.</h2>
+    </div>
+    <div class="tl rv" id="tl">
+      <div class="v"><h3>0.17.0 <small>Latest</small><time>Dec 20, 2026</time></h3><p>NexusWorks is now Zalinius, with a new logo. New home screen, Studio-style grey and blue editor, baseplate start with daylight sky and sun, AI Output notifications that show each step your AI takes, an on-screen joystick for phones and tablets, and rounder R6/R15 characters with faces.</p></div>
+      <div class="v"><h3>0.16.0<time>Dec 20, 2026</time></h3><p>AI building upgrade: textures by name (brick, wood, marble, metal, grass, lava and 18 more), curved and round custom shapes (sweep, lathe, extrude), and one-command animations with real hinges and pivots (doors, spin, bounce, orbit, path and more).</p></div>
+      <div class="v"><h3>0.15.2<time>Dec 20, 2026</time></h3><p>Better AI building: scene checks list every part with its own position and real size again (big builds were merged into a few vague lines), so ChatGPT, Claude and Gemini can line parts up and match reference photos. Only huge scenes (160+ parts) group identical copies. iPhone: the IPA is now packaged exactly like Xcode for ESign.</p></div>
+      <div class="v"><h3>0.15.1<time>Dec 20, 2026</time></h3><p>The UI Creator now starts empty instead of with a ready-made main menu (an untouched old one is removed for you), and a new Clear button wipes the screen in one tap (Undo brings it back).</p></div>
+      <div class="v"><h3>0.15.0<time>Dec 20, 2026</time></h3><p>UI Creator 2.0: 3-colour, text and border gradients, slanted UI, 3D tilt and flips, parallax, stagger, text outlines, bold/italic, 8 new fonts, an Input box and 11 new animations. UI exports are now .rbxm, and Android opens a save/send menu after any export.</p></div>
+      <div class="v"><h3>0.14.2<time>Dec 20, 2026</time></h3><p>Fixed: AI building outside the app. Background mode now starts as soon as the AI link is on, so ChatGPT, Claude or Gemini can build even if you leave the app before they send their first command.</p></div>
+      <div class="v"><h3>0.14.1<time>Dec 20, 2026</time></h3><p>Android: the background AI building service now starts properly, with its progress notification.</p></div>
+      <div class="v"><h3>0.14.0<time>Dec 20, 2026</time></h3><p>AI building keeps going when you leave the app (Android foreground service with a progress notification; iPhone background time, then it resumes when you return), with work saved as it goes and no job done twice. New AI activity list and live progress line. New Roblox UI Creator: animated menus, shops, HUDs and loading screens exported as a ScreenGui. Every toolbar button is now labelled.</p></div>
+      <div class="v"><h3>0.13.1<time>Dec 20, 2026</time></h3><p>No more 30 FPS cap: phones run at 60 FPS and 90/120 Hz screens at full speed, with an FPS readout in the 3D view. Fixed crashes on big scenes and heavy meshes on Android and iPhone. The AI gets answers faster, scene checks are up to 30x smaller (much faster for ChatGPT), one bad step no longer undoes a whole build, and the AI can use boolean, join, set origin and apply transform in batches.</p></div>
+      <div class="v"><h3>0.13.0<time>Dec 19, 2026</time></h3><p>Blender-style modeling: Inset, Bevel, Loop Cut, Bridge, Spin, Poke, Duplicate, Separate, Merge by Distance, Dissolve, Triangulate, Tris to Quads, Recalculate Normals, Smooth and Randomize, with an Adjust Last Operation panel. Select Linked, Edge Loops, Select More/Less. Booleans (difference, union, intersect), Join, Set Origin, Apply Transform, Snap and a movable 3D cursor. New Bevel, Wireframe, Weld and Triangulate modifiers. Exports now appear in Android's Downloads and open a Save to Files sheet on iPhone and iPad. The AI can use every new tool.</p></div>
+      <div class="v"><h3>0.12.0<time>Dec 19, 2026</time></h3><p>Split screen, pop-up view and Slide Over on Android and iPad no longer close the app. Android exports go to Download/Zalinius and the export message shows the full place. Lighter Roblox exports (flat faces as single parts, a shared triangle budget). R15 characters with all animations and full Roblox export. Import .rbxm, .rbxmx, .glb and .obj; export .glb. Roblox part types (Wedge, Corner Wedge, Spawn Location, Seat, Truss), Snap to Studs and Roblox Check. A new blocky theme with a pixel font as the default. Faster drawing of textured models.</p></div>
+      <div class="v"><h3>0.11.0<time>Dec 18, 2026</time></h3><p>Image importing (links from Google, your Zalinius folder, or drag-and-drop on PC) as pictures, reference boards, textures, 3D logos or terrain; the AI can import pictures too. A Mesh Generator with 17 one-piece models for Roblox, and Roblox mesh export (.obj + texture, kept under 20,000 triangles) or joining any build into one mesh. A Tools window with every tool by name and a search box (Tools button, F3). Stability: errors are caught instead of closing the app, undo uses less memory on phones, deleted pictures are freed, and Help → Copy Crash Report.</p></div>
+      <div class="v"><h3>0.10.6 <time>Dec 16, 2026</time></h3><p>Auto landscape. On iPhone, iPad and Android the app now always opens sideways and flips by itself when you turn the phone the other way, so the phone layout always has the full width.</p></div>
+      <div class="v"><h3>0.10.5 <time>Dec 16, 2026</time></h3><p>New phone layout and speed. On phones held sideways (and tablets) the app has one icon bar on top (menu, undo, redo, mode, shading), a side rail with Outliner, Properties, Add, Tools, AI and Play, and the Outliner and Properties float over the 3D view only when opened, so the view gets the whole screen. The 3D view is now shaded on the graphics chip and each object's geometry is kept between frames: big scenes take about a fifth of the work per frame, and the Outliner only draws the rows you can see.</p></div>
+      <div class="v"><h3>0.10.4<time>Dec 16, 2026</time></h3><p>Roblox and AI update. Export to Roblox (File → Export to Roblox, or the AI): the scene becomes an .rbxm (or .rbxmx / place) with Parts, triangle-built meshes, lights and sounds, and R6 rigs become real Roblox characters with Humanoid, Motor6Ds and their animation. Roblox R6 rigs with 9 animation presets. Timeline sound effects: 24 presets or your own designed sounds. Object parenting: children follow their parent when it moves, turns or is animated. New Displace, Taper, Inflate and Decimate modifiers; subdivision is capped so phones stay fast. AI screenshots now show the real 3D view instead of a black image, and the AI's mesh edits work.</p></div>
+      <div class="v"><h3>0.10.3<time>Dec 16, 2026</time></h3><p>Fast builds for everything: 30+ more ready-made builds that the AI (or Add → Builds) makes in one step: truck, bus, airplane, helicopter, boat, rocket, UFO, train, motorbike, person, robot, dog, cat, horse, bird, fish, skyscraper, apartment block, road, traffic light, mailbox, campfire, tent, mountain, volcano, flower, cactus, lighthouse, windmill, playground and fountain. The AI is told to check these first, and the app answers the AI link faster.</p></div>
+      <div class="v"><h3>0.10.2 <small>Fixes</small><time>Dec 16, 2026</time></h3><p>Build in the background: if you leave the app while an AI is building, its work is queued and appears when you come back, with no errors for the AI. Fixed deformed AI models over the hosted link: shapes are now the same size as in RuBlender (they came out half size before, leaving gaps), size settings like radius and depth work, and wedges face the right way. New Sports Car build, and AIs are told to send whole models in one batch, so detailed models like cars take seconds instead of minutes.</p></div>
+      <div class="v"><h3>0.10.1 <small>Speed</small><time>Dec 16, 2026</time></h3><p>Faster AI building: AIs are told to do whole builds in one step, can make a stack or row of blocks in a single command, and get new Stack, Block Pyramid and Brick Wall builds. The app also picks up AI commands faster.</p></div>
+      <div class="v"><h3>0.10 <small>Builds</small><time>Dec 16, 2026</time></h3><p>Builds: one command (or Add &gt; Builds) makes a whole detailed model: houses with furnished interiors (living room, bedroom, kitchen, dining, stairs for extra floors), single rooms (living room, bedroom, kitchen, dining, office, bathroom), about 40 furniture and outdoor pieces (sofa, bed, desk, TV, fridge, trees, cars, street lamps, castles, bridges, obby courses...). AIs now see every Zalinius tool, including over the hosted link: ask for "a house with an interior" and they build it. Builds can be moved, turned, copied, recoloured or opened up as one group.</p></div>
+      <div class="v"><h3>0.9 <small>Multiplayer</small><time>Dec 16, 2026</time></h3><p>Multiplayer with a 6-letter game code from anywhere, a new rounded player character, fixed play-mode controls, an AI button in the top bar, a new start screen, and building shapes (pyramid, wedge, stairs, arch, dome, tube...) with exact sizes and stacking for AIs. Fixes the Android app closing on launch.</p></div>
+      <div class="v"><h3>0.8 <small>AI anywhere</small><time>Dec 16, 2026</time></h3><p>Hosted MCP: connect ChatGPT, Claude, Gemini, Grok or Claude Code from anywhere with one private link, through the Zalinius AI relay on Cloudflare.</p></div>
+      <div class="v"><h3>0.7.1 <small>Fixes</small><time>Dec 15, 2026</time></h3><p>Right-sized UI on big iPhones (16, Plus, Pro Max), landscape that stays clear of the Dynamic Island, scrolling windows, and the downloads website.</p></div>
+      <div class="v old"><h3>0.7 <small>Accounts</small><time>Dec 15, 2026</time></h3><p>Log in with Discord, Discord names and avatars in multiplayer, and Discord-only rooms.</p></div>
+      <div class="v old"><h3>0.6 <small>Game maker</small><time>Dec 15, 2026</time></h3><p>Play mode, 15 game behaviours, scripting, Team Create, internet multiplayer through a relay, Discord invites, and much richer VFX.</p></div>
+      <div class="v old"><h3>0.5 <small>Physics</small></h3><p>Physics playtest with rigid and squishy parts, visual and sound effects, and one-tap MCP setup.</p></div>
+      <div class="v old"><h3>0.4 <small>Rigging</small></h3><p>Armatures, bones, automatic weights and Pose Mode.</p></div>
+      <div class="v old"><h3>0.3 <small>Create</small></h3><p>Sculpt Mode, Texture Paint, Dope Sheet and Graph Editor, and themes.</p></div>
+      <div class="v old"><h3>0.2 <small>AI</small></h3><p>Built-in MCP server so AI assistants can build scenes.</p></div>
+      <div class="v old"><h3>0.1 <small>First release</small></h3><p>Blender-style editor, modeling, modifiers, path tracer, Android and iOS apps.</p></div>
+    </div>
+    <div class="more"><button class="btn small" id="tl-more">Show older updates</button></div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section>
+  <div class="wrap">
+    <div class="final rv">
+      <img src="img/logo.png" alt="">
+      <h2>Start creating <span class="grad">today.</span></h2>
+      <p class="lead" style="margin: 0 auto 30px;">Free for Android, iPhone, iPad and Windows.</p>
+      <a class="btn go" id="final-dl" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>Download Zalinius</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/logo.png" alt="" style="width:26px;height:26px;border-radius:7px">Zalinius</a>
+    <a href="#download">Download</a>
+    <a href="#features">Features</a>
+    <a href="#faq">FAQ</a>
+    <span class="sp" id="foot-ver">Made with Rust</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Solid nav after scrolling.
+  var nav = document.getElementById("nav");
+  function onScroll() { nav.classList.toggle("solid", window.scrollY > 20); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // Reveal on scroll.
+  var rv = document.querySelectorAll(".rv");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    rv.forEach(function (el) { io.observe(el); });
+  } else { rv.forEach(function (el) { el.classList.add("in"); }); }
+
+  // Tour tabs.
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + t.dataset.t); });
+    });
+  });
+
+  // Copy buttons.
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var txt = b.getAttribute("data-copy"), old = b.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () {
+        b.textContent = "Copied!"; setTimeout(function () { b.textContent = old; }, 1500);
+      }).catch(function () {});
+    });
+  });
+
+  // Which device is this?
+  var ua = navigator.userAgent || "";
+  var touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  var os = /Android/i.test(ua) ? "android" : (/iPhone|iPad|iPod/.test(ua) || touchMac) ? "ios" : /Windows/i.test(ua) ? "windows" : null;
+  var label = { android: "for Android", ios: "for iPhone & iPad", windows: "for Windows" };
+  if (os) {
+    var card = document.getElementById("card-" + os);
+    card.classList.add("me");
+    card.parentNode.insertBefore(card, card.parentNode.firstChild);
+    var direct = os === "ios" ? "#card-ios" : document.getElementById("dl-" + os).getAttribute("href");
+    document.getElementById("hero-dl").href = direct;
+    document.getElementById("final-dl").href = direct;
+    document.getElementById("hero-dl-t").innerHTML = "Download free<small>" + label[os] + "</small>";
+    document.getElementById("mbar-dl").href = direct;
+    document.getElementById("mbar-os").textContent = "Free " + label[os];
+  }
+
+  // Mobile menu.
+  var menuBtn = document.getElementById("menu-btn"), mn = document.getElementById("mnav");
+  menuBtn.addEventListener("click", function () { var o = mn.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o); });
+  mn.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { mn.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); }); });
+
+  // Sticky download bar (phones), back-to-top, and the nav link for the section on screen.
+  var mbar = document.getElementById("mbar"), top = document.getElementById("totop");
+  var dlSec = document.getElementById("download"), hero = document.getElementById("top");
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("nav .links a"));
+  var secs = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  function onScroll2() {
+    var y = window.scrollY, h = window.innerHeight;
+    var dr = dlSec.getBoundingClientRect();
+    var inDl = dr.top < h && dr.bottom > 0;
+    mbar.classList.toggle("show", y > hero.offsetHeight * 0.6 && !inDl && !mn.classList.contains("open"));
+    top.classList.toggle("show", y > h * 1.5);
+    var cur = -1;
+    secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < h * 0.35) cur = i; });
+    navLinks.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  }
+  window.addEventListener("scroll", onScroll2, { passive: true }); onScroll2();
+  top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  // Tap a picture to see it big.
+  var lb = document.getElementById("lb");
+  document.querySelectorAll(".gal figure").forEach(function (f) {
+    f.addEventListener("click", function () {
+      var im = f.querySelector("img"), cap = f.querySelector("figcaption");
+      lb.querySelector("img").src = im.src; lb.querySelector("img").alt = im.alt;
+      lb.querySelector("p").textContent = cap ? cap.textContent : "";
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", function () { lb.classList.remove("open"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { lb.classList.remove("open"); mn.classList.remove("open"); } });
+
+  // Older updates.
+  document.getElementById("tl-more").addEventListener("click", function () {
+    var t = document.getElementById("tl"), all = t.classList.toggle("all");
+    this.textContent = all ? "Show fewer updates" : "Show older updates";
+  });
+
+  // downloads/info.json is written by the Website workflow.
+  function mb(n) { return (n / 1048576).toFixed(1) + " MB"; }
+  fetch("downloads/info.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (info) {
+    if (!info) return;
+    var files = info.files || {};
+    [["android", "Zalinius.apk"], ["ios", "Zalinius.ipa"], ["windows", "Zalinius-Windows-x64.exe"]].forEach(function (p) {
+      var f = files[p[1]], btn = document.getElementById("dl-" + p[0]), meta = document.getElementById("size-" + p[0]);
+      if (f) meta.textContent = mb(f.size) + (info.version ? "  ·  v" + info.version : "");
+      else { btn.classList.add("off"); btn.lastChild.textContent = "Coming soon"; meta.textContent = "This build isn't ready yet"; }
+    });
+    if (info.version) {
+      document.getElementById("ver").textContent = "v" + info.version;
+      document.getElementById("new-ver").textContent = "Version " + info.version;
+      document.getElementById("note-ver").textContent = "v" + info.version;
+      document.getElementById("mbar-ver").textContent = info.version;
+      document.getElementById("foot-ver").textContent = "Version " + info.version + " · Made with Rust";
+    }
+    if (info.built) {
+      var d = new Date(info.built);
+      document.getElementById("new-date").textContent = "Updated " + d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("build-meta").textContent = "Latest build: " + d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) + (info.commit ? " (" + info.commit.slice(0, 7) + ")" : "") + ".";
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
